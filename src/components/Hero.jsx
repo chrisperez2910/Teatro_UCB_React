@@ -35,10 +35,10 @@ export default function Hero() {
         <figcaption>
           <span>EL TELÓN ESTÁ POR SUBIR</span>
           <b>¿Nos acompañas?</b>
+          <span className="art-number" aria-hidden="true">
+            TEMPORADA 2026
+          </span>
         </figcaption>
-        <span className="art-number" aria-hidden="true">
-          TEMPORADA 2026
-        </span>
       </figure>
       <Link className="scroll-cue" to="/#cartelera">
         <span aria-hidden="true">↓</span> LA FUNCIÓN EMPIEZA AQUÍ

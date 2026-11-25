@@ -9,7 +9,7 @@ export default function Header() {
   const { state, account, useDatabase } = useTheater();
   useEffect(() => setOpen(false), [location.key]);
   useEffect(() => {
-    const desktop = matchMedia("(min-width: 1025px)");
+    const desktop = matchMedia("(min-width: 1280px)");
     const close = () => setOpen(false);
     const escape = (e) => {
       if (e.key === "Escape" && open) {

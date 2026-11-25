@@ -1,0 +1,275 @@
+/* El contenido se adapta al espacio disponible, incluido el zoom del navegador. */
+main,
+section,
+article,
+form,
+fieldset,
+.container {
+  min-width: 0;
+}
+h1,
+h2,
+h3,
+p,
+a,
+label,
+dd,
+button {
+  overflow-wrap: anywhere;
+}
+input,
+select,
+textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+.play-grid > *,
+.booking-layout > *,
+.workshop-layout > *,
+.detail-layout > *,
+.account-page > *,
+.report-columns > *,
+.report-kpis > * {
+  min-width: 0;
+}
+.site-header nav {
+  top: 100%;
+  max-height: calc(100dvh - 88px);
+  overflow-y: auto;
+}
+.play-actions,
+.workshop-bottom,
+.archive-meta,
+.featured-top,
+.play-meta,
+.report-actions,
+.report-panel-heading,
+.report-period {
+  flex-wrap: wrap;
+}
+.schedule-form label,
+.admin-toolbar label {
+  min-width: 0;
+  max-width: 100%;
+}
+.schedule-form input {
+  width: 100%;
+}
+.report-table-wrap {
+  max-width: 100%;
+}
+.dialog-close,
+.menu-toggle,
+.featured-controls button {
+  min-width: 44px;
+  min-height: 44px;
+}
+dialog {
+  overflow-y: auto;
+}
+.hero-art figcaption {
+  max-width: calc(100% - 56px);
+}
+.hero-art figcaption .art-number {
+  position: static;
+  display: block;
+  margin-top: 10px;
+  font-size: 0.7rem;
+}
+@media screen and (max-width: 1279px) {
+  .site-header {
+    padding-inline: clamp(16px, 3vw, 32px);
+    gap: 12px;
+  }
+  .menu-toggle {
+    display: grid;
+    flex-shrink: 0;
+  }
+  .site-header nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 24px;
+    background: #1b1717;
+    box-shadow: 0 18px 25px #0006;
+  }
+  .site-header nav.is-open {
+    display: flex;
+  }
+  .site-header nav a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}
+@media screen and (min-width: 1280px) {
+  .menu-toggle {
+    display: none;
+  }
+  .site-header nav {
+    max-height: none;
+    overflow: visible;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+@media screen and (max-width: 767px) {
+  .container {
+    width: calc(100% - 32px);
+  }
+  h1 {
+    font-size: clamp(2.15rem, 8.6vw, 3.7rem);
+  }
+  .hero-copy {
+    padding: 36px 16px;
+  }
+  .hero-copy .eyebrow {
+    line-height: 1.8;
+    letter-spacing: 0.12em;
+  }
+  .hero-art {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .hero-art img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+  .hero-art figcaption {
+    position: static;
+    max-width: none;
+    padding: 20px 16px;
+    background: #201411;
+  }
+  .hero-art figcaption span {
+    letter-spacing: 0.1em;
+  }
+  .scroll-cue {
+    padding: 20px 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    min-width: 0;
+    gap: 8px;
+  }
+  .brand > span {
+    font-size: 1rem;
+  }
+  .brand img {
+    width: 34px;
+    height: 34px;
+  }
+  .brand small {
+    letter-spacing: 0.08em;
+  }
+  .section,
+  .booking-section,
+  .workshop-section {
+    padding-block: 48px;
+  }
+  .featured-copy,
+  .account-art,
+  .account-panel,
+  .reservation-summary {
+    padding: 24px 18px;
+  }
+  .featured-controls {
+    flex-wrap: wrap;
+  }
+  .workshop-bottom {
+    align-items: stretch;
+  }
+  .workshop-bottom button {
+    min-height: 44px;
+  }
+  .ticket-details div {
+    grid-template-columns: minmax(70px, 0.7fr) minmax(0, 1fr);
+  }
+  .admin-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+  .admin-seats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .report-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  }
+  .schedule-form {
+    padding: 16px;
+  }
+  .schedule-form label {
+    width: 100%;
+  }
+  input,
+  select,
+  textarea,
+  .search-field input {
+    font-size: 16px;
+  }
+  .seat-map {
+    column-gap: 3px;
+    grid-template-columns: 12px repeat(4, minmax(0, 1fr)) 6px repeat(
+        4,
+        minmax(0, 1fr)
+      );
+  }
+  .seat {
+    height: 40px;
+  }
+  .seat-panel {
+    padding-inline: 8px;
+  }
+  dialog {
+    padding-inline: 18px;
+    max-height: calc(100dvh - 24px);
+  }
+  dialog h2 {
+    font-size: clamp(1.7rem, 7vw, 2.3rem);
+  }
+  .gallery-controls {
+    flex-wrap: wrap;
+  }
+}
+@media screen and (min-width: 768px) and (max-width: 1024px) {
+  .booking-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .account-art,
+  .account-panel,
+  .featured-copy {
+    padding: 30px 24px;
+  }
+  .workshop-layout,
+  .detail-layout {
+    gap: 28px;
+  }
+}
+@media screen and (min-width: 1920px) {
+  :root {
+    --content-width: 1600px;
+  }
+  html {
+    font-size: 18px;
+  }
+  body {
+    font-size: 1rem;
+  }
+  .hero {
+    max-width: 2400px;
+    margin-inline: auto;
+  }
+  .hero-copy {
+    padding-left: max(
+      48px,
+      calc((min(100vw, 2400px) - var(--content-width)) / 2)
+    );
+  }
+  .hero-art {
+    min-height: 760px;
+  }
+}
