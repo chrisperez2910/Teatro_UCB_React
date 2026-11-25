@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useTheater } from "../TheaterContext.jsx";
 import { formatDate } from "../services/theater.js";
 import Dialog from "./Dialog.jsx";
 import ContactForm from "./ContactForm.jsx";
 export default function WorkshopsSection() {
   const { catalog, state, enroll, account, useDatabase } = useTheater(),
-    navigate = useNavigate(),
     [selected, setSelected] = useState(null);
   return (
     <section
@@ -51,28 +50,26 @@ export default function WorkshopsSection() {
                   <span>{available} cupos disponibles</span>
                   <button
                     disabled={
-                      !useDatabase ||
                       available <= 0 ||
                       t.estado !== "ABIERTO" ||
-                      t.fecha_limite_inscripcion <
-                        new Intl.DateTimeFormat("sv-SE", {
-                          timeZone: "America/La_Paz",
-                        }).format(new Date())
-                    }
-                    onClick={() =>
-                      useDatabase && !account
-                        ? navigate("/cuenta", {
-                            state: { returnTo: "/#talleres" },
-                          })
-                        : setSelected(t)
-                    }
-                  >
-                    {!useDatabase
-                      ? "Inscripción no disponible"
-                      : t.fecha_limite_inscripcion <
+                      Boolean(
+                        t.fecha_limite_inscripcion &&
+                        t.fecha_limite_inscripcion <
                           new Intl.DateTimeFormat("sv-SE", {
                             timeZone: "America/La_Paz",
-                          }).format(new Date())
+                          }).format(new Date()),
+                      )
+                    }
+                    onClick={() => setSelected(t)}
+                  >
+                    {available <= 0
+                      ? "Cupos agotados"
+                      : t.estado !== "ABIERTO" ||
+                          (t.fecha_limite_inscripcion &&
+                            t.fecha_limite_inscripcion <
+                              new Intl.DateTimeFormat("sv-SE", {
+                                timeZone: "America/La_Paz",
+                              }).format(new Date()))
                         ? "Inscripción cerrada"
                         : "Quiero participar"}
                   </button>
@@ -93,11 +90,31 @@ export default function WorkshopsSection() {
           <h2 id="workshop-dialog-title">{selected.titulo}</h2>
           <p className="dialog-intro">{selected.convocatoria_texto}</p>
           <p className="workshop-dates">
-            Fechas: {formatDate(selected.fecha_inicio)} al{" "}
-            {formatDate(selected.fecha_fin)}.<br />
-            Inscripción hasta el {formatDate(selected.fecha_limite_inscripcion)}
-            .
+            {selected.fecha_inicio && selected.fecha_fin
+              ? `Fechas: ${formatDate(selected.fecha_inicio)} al ${formatDate(selected.fecha_fin)}.`
+              : "Fechas y horario por confirmar."}
+            {selected.fecha_limite_inscripcion
+              ? ` Inscripción hasta el ${formatDate(selected.fecha_limite_inscripcion)}.`
+              : " Inscripciones abiertas hasta completar los cupos."}
           </p>
+          {!useDatabase ? (
+            <p className="form-note">
+              Puedes completar tus datos aquí. Para guardar la inscripción
+              necesitas abrir la versión conectada del portal.
+            </p>
+          ) : (
+            !account && (
+              <p className="dialog-intro">
+                <Link
+                  className="text-button"
+                  to="/cuenta"
+                  state={{ returnTo: "/#talleres" }}
+                >
+                  Ingresa o crea tu cuenta para guardar tu inscripción.
+                </Link>
+              </p>
+            )
+          )}
           <ContactForm
             initialValues={
               account
@@ -106,9 +123,17 @@ export default function WorkshopsSection() {
             }
             buttonText="Guardar inscripción"
             successButtonText="Inscripción guardada"
-            successMessage="Tu inscripción quedó guardada. ¡Nos vemos en el taller!"
+            successMessage="Tu inscripción quedó guardada. Consulta aquí las fechas del taller."
             note="Revisa tus datos antes de confirmar la inscripción."
-            onConfirm={(values) => enroll(selected.id_taller, values)}
+            onConfirm={(values) => {
+              if (!useDatabase)
+                throw new Error(
+                  "La inscripción no se ha enviado. Abre el portal conectado para guardarla.",
+                );
+              if (!account)
+                throw new Error("Inicia sesión para guardar tu inscripción.");
+              return enroll(selected.id_taller, values);
+            }}
           />
         </Dialog>
       )}

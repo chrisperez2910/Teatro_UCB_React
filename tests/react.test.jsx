@@ -183,3 +183,29 @@ it("muestra errores HTTP, reintenta y cancela peticiones al desmontar", async ()
   mounted.unmount();
   expect(signal.aborted).toBe(true);
 });
+it("abre ambos formularios de taller sin fechas inválidas y no simula envíos sin API", async () => {
+  const user = userEvent.setup();
+  app("/");
+  const buttons = await screen.findAllByRole("button", {
+    name: "Quiero participar",
+  });
+  for (const button of buttons) {
+    await user.click(button);
+    expect(screen.getByText(/Fechas y horario por confirmar/)).toBeTruthy();
+    await user.type(screen.getByLabelText("Nombre completo"), "Visita Teatro");
+    await user.type(
+      screen.getByLabelText("Correo electrónico"),
+      "visita@example.com",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Guardar inscripción" }),
+    );
+    expect(await screen.findByRole("alert")).toHaveProperty(
+      "textContent",
+      "La inscripción no se ha enviado. Abre el portal conectado para guardarla.",
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Cerrar inscripción" }),
+    );
+  }
+});

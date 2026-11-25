@@ -294,7 +294,7 @@ async function enroll(user, body) {
   return transaction(async (db) => {
     const t = (
       await db.query(
-        "SELECT estado,cupo_maximo FROM taller WHERE id_taller=$1 AND fecha_limite_inscripcion >= (now() AT TIME ZONE 'America/La_Paz')::date FOR UPDATE",
+        "SELECT estado,cupo_maximo FROM taller WHERE id_taller=$1 AND (fecha_limite_inscripcion IS NULL OR fecha_limite_inscripcion >= (now() AT TIME ZONE 'America/La_Paz')::date) FOR UPDATE",
         [id],
       )
     ).rows[0];

@@ -65,3 +65,8 @@ CREATE TABLE IF NOT EXISTS cambio_funcion (
   inicio_nuevo timestamptz NOT NULL,
   cambiado_en timestamptz NOT NULL DEFAULT now()
 );
+
+-- Una convocatoria puede recibir inscripciones antes de fijar su calendario.
+ALTER TABLE taller ALTER COLUMN fecha_inicio DROP NOT NULL;
+ALTER TABLE taller ALTER COLUMN fecha_fin DROP NOT NULL;
+ALTER TABLE taller ALTER COLUMN fecha_limite_inscripcion DROP NOT NULL;

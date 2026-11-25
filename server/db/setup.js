@@ -70,6 +70,14 @@ try {
     // Las reservas y reserva_butaca de los usuarios permanecen intactas.
     await db.query("UPDATE ocupacion_ejemplo SET vigente=false WHERE vigente");
   }
+  const workshops = await db.query(
+    "INSERT INTO migracion_aplicada(nombre) VALUES('v51-talleres-abiertos') ON CONFLICT DO NOTHING RETURNING nombre",
+  );
+  if (workshops.rowCount) {
+    await db.query(`UPDATE taller SET fecha_inicio=NULL,fecha_fin=NULL,fecha_limite_inscripcion=NULL,
+      horario='Horario por confirmar',estado='ABIERTO'
+      WHERE id_taller IN (1,2) AND (fecha_limite_inscripcion IS NULL OR fecha_limite_inscripcion < (now() AT TIME ZONE 'America/La_Paz')::date)`);
+  }
   await db.query("COMMIT");
   console.log("Base de datos actualizada.");
 } catch (error) {

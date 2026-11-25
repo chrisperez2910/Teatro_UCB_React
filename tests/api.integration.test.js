@@ -64,7 +64,16 @@ beforeAll(async () => {
     ["resenas", "resena"],
     ["talleres", "taller"],
   ])
-    for (const row of data[key]) {
+    for (const original of data[key]) {
+      const row =
+        table === "taller"
+          ? {
+              ...original,
+              fecha_inicio: "2026-11-09",
+              fecha_fin: "2026-11-30",
+              fecha_limite_inscripcion: "2026-11-08",
+            }
+          : original;
       const columns = Object.keys(row);
       await database.query(
         `INSERT INTO ${table} (${columns.join(",")}) VALUES (${columns.map((_, i) => `$${i + 1}`).join(",")}) ON CONFLICT DO NOTHING`,
@@ -483,5 +492,54 @@ it("repetir la actualización conserva reservas, cuentas y ajustes posteriores",
   ).toBe("portada-personalizada.jpg");
   expect(
     (await database.query("SELECT nombre FROM migracion_aplicada")).rows,
-  ).toHaveLength(1);
+  ).toHaveLength(2);
+}, 30000);
+
+it("acepta talleres sin calendario y rechaza duplicados y convocatorias vencidas", async () => {
+  const visitor = await request("/api/auth/login", {
+    method: "POST",
+    body: { correo: "visita@example.com", password: "PruebaSegura123" },
+  });
+  expect(visitor.status).toBe(200);
+  await database.exec(
+    "UPDATE taller SET fecha_inicio=NULL,fecha_fin=NULL,fecha_limite_inscripcion=NULL WHERE id_taller=2",
+  );
+  const body = {
+    id_taller: 2,
+    nombre: "Visita Teatro",
+    correo: "visita@example.com",
+  };
+  expect(
+    (await request("/api/inscripciones", { method: "POST", body })).status,
+  ).toBe(401);
+  expect(
+    (
+      await request("/api/inscripciones", {
+        method: "POST",
+        cookie: visitor.cookie,
+        body,
+      })
+    ).status,
+  ).toBe(201);
+  expect(
+    (
+      await request("/api/inscripciones", {
+        method: "POST",
+        cookie: visitor.cookie,
+        body,
+      })
+    ).status,
+  ).toBe(409);
+  await database.exec(
+    "UPDATE taller SET fecha_limite_inscripcion='2000-01-01' WHERE id_taller=2",
+  );
+  expect(
+    (
+      await request("/api/inscripciones", {
+        method: "POST",
+        cookie: visitor.cookie,
+        body,
+      })
+    ).status,
+  ).toBe(404);
 }, 30000);
