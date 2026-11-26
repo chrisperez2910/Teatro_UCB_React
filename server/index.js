@@ -1,6 +1,8 @@
 import { createServer } from "node:http";
 import { randomUUID, randomBytes } from "node:crypto";
 import pg from "pg";
+import { registerPlay, addPerformance } from "./plays.js";
+import { HttpError } from "./http-error.js";
 import { serveFrontend } from "./static.js";
 import { getReport, reportFilters } from "./reports.js";
 import {
@@ -18,12 +20,6 @@ if (!process.env.DATABASE_URL)
   throw new Error("Configura DATABASE_URL. Consulta docs/POSTGRESQL.md.");
 const allowedOrigin = process.env.APP_ORIGIN || "http://localhost:5173";
 const cookieSecure = process.env.COOKIE_SECURE === "true";
-class HttpError extends Error {
-  constructor(status, message) {
-    super(message);
-    this.status = status;
-  }
-}
 const attempts = new Map();
 const validatePassword = (password) =>
   typeof password === "string" &&
@@ -150,12 +146,15 @@ async function occupied(db) {
   ).rows;
 }
 async function catalog() {
-  const out = {};
-  for (const [key, table] of Object.entries(tables))
-    out[key] = (await pool.query(`SELECT * FROM ${table}`)).rows;
-  out.resenas = out.resenas.filter((r) => !/ejemplo/i.test(r.nombre_autor));
-  out.reservaButacaEjemplo = await occupied(pool);
-  return out;
+  return transaction(async (db) => {
+    await db.query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY");
+    const out = {};
+    for (const [key, table] of Object.entries(tables))
+      out[key] = (await db.query(`SELECT * FROM ${table}`)).rows;
+    out.resenas = out.resenas.filter((r) => !/ejemplo/i.test(r.nombre_autor));
+    out.reservaButacaEjemplo = await occupied(db);
+    return out;
+  });
 }
 async function session(user) {
   let reservas = [],
@@ -186,11 +185,18 @@ async function session(user) {
       "SELECT id_taller,count(*)::integer AS total FROM inscripcion_taller WHERE estado='INSCRITA' GROUP BY id_taller",
     )
   ).rows;
+  const catalogInfo = (
+    await pool.query(
+      "SELECT max(id_obra) AS ultima, count(*)::integer AS total FROM obra",
+    )
+  ).rows[0];
   return {
     user: user || null,
     state: { version: 1, reservas, inscripciones },
     occupied: await occupied(pool),
     workshopCounts,
+    ultimaObra: catalogInfo.ultima,
+    totalObras: catalogInfo.total,
     funcionButaca: (await pool.query("SELECT * FROM funcion_butaca")).rows,
     funciones: (
       await pool.query("SELECT * FROM funcion ORDER BY fecha_hora_inicio")
@@ -468,6 +474,25 @@ const server = createServer(async (req, res) => {
     const user = await currentUser(req);
     if (req.method === "GET" && path === "/api/session")
       return send(res, 200, await session(user));
+    if (req.method === "POST" && path === "/api/admin/obras") {
+      requireAdmin(user);
+      const body = await readBody(req);
+      const created = await transaction((db) => registerPlay(db, body));
+      return send(res, 201, created);
+    }
+    const newFunction = path.match(/^\/api\/admin\/obras\/(\d+)\/funciones$/);
+    if (req.method === "POST" && newFunction) {
+      requireAdmin(user);
+      const id = Number(newFunction[1]);
+      if (!Number.isSafeInteger(id) || id < 1 || id > 2147483647)
+        throw new HttpError(400, "Obra inválida.");
+      const body = await readBody(req);
+      return send(
+        res,
+        201,
+        await transaction((db) => addPerformance(db, id, body)),
+      );
+    }
     if (req.method === "GET" && path === "/api/admin/reportes") {
       requireAdmin(user);
       return send(
@@ -588,6 +613,7 @@ const server = createServer(async (req, res) => {
       return send(res, 400, { error: "Identificador inválido." });
     if (!error.status) console.error(error);
     send(res, error.status || 500, {
+      ...(error.campos ? { campos: error.campos } : {}),
       error: error.status
         ? error.message
         : "No se pudo completar la operación. Revisa la conexión a PostgreSQL.",
