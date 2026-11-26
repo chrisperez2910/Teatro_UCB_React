@@ -1,6 +1,6 @@
 # Teatro UCB
 
-Portal de teatro con cartelera, fichas de obras, reservas de butacas y talleres. Los usuarios pueden crear su cuenta y consultar sus reservas. La administración permite gestionar la sala, programar funciones y revisar los reportes.
+Portal de teatro con cartelera, fichas de obras, reservas de butacas y talleres. Los usuarios pueden crear su cuenta y consultar sus reservas. La administración permite publicar obras, gestionar la sala, programar funciones y revisar los reportes.
 
 ## Ejecutar en Windows
 
@@ -29,6 +29,7 @@ npm.cmd run admin:grant -- tu-correo@example.com
 
 Recarga la página. En **Administrar** encontrarás:
 
+- **Registrar obra:** publica título, autor, duración, descripción y tráiler de YouTube. El montaje aparece en la cartelera y en su ficha pública. Desde allí puedes programar su primera función y abrir reservas. [Guía paso a paso](docs/REGISTRAR_OBRAS.md).
 - **Gestionar butacas:** bloquear o habilitar lugares por función.
 - **Programar esta función:** cambiar el horario cuando no haya reservas confirmadas. Se comprueban los solapamientos de la sala.
 - **Reportes y decisiones:** ocupación, reservas, cancelaciones, demanda por obra y actividad diaria, con filtros por fecha y obra. Permite descargar CSV e imprimir o guardar PDF.
@@ -42,6 +43,7 @@ Recarga la página. En **Administrar** encontrarás:
 | `src/services`   | Peticiones, validaciones, CSV y reglas de lectura del informe     |
 | `src/styles`     | Diseño responsive, fondos teatrales y versión impresa del reporte |
 | `server`         | API, sesiones, permisos y consultas de reportes                   |
+| `shared`         | Validación de los datos de las obras y de los enlaces de YouTube  |
 | `server/db`      | Esquema PostgreSQL, carga inicial y migraciones                   |
 | `public/assets`  | Imágenes, audio y video                                           |
 | `tests`          | Pruebas de interfaz, reglas de reserva y API                      |
@@ -62,7 +64,7 @@ Las pruebas de integración usan PostgreSQL embebido mediante PGlite, sin modifi
 - Repositorio: https://github.com/chrisperez2910/Teatro_UCB_React
 - Interfaz en GitHub Pages: https://chrisperez2910.github.io/Teatro_UCB_React/
 
-GitHub Pages aloja la interfaz estática. Las cuentas, reservas compartidas y reportes requieren Node.js y PostgreSQL. En la publicación estática sin API, las operaciones de reserva están deshabilitadas para no mostrar confirmaciones que no se guardan en el servidor.
+GitHub Pages aloja la interfaz estática. El registro de obras, las cuentas, las reservas compartidas y los reportes requieren Node.js y PostgreSQL. En la publicación estática sin API, las operaciones de reserva están deshabilitadas para no mostrar confirmaciones que no se guardan en el servidor.
 
 Para publicar el sistema completo con la interfaz y API en el mismo dominio, consulta [docs/PUBLICAR.md](docs/PUBLICAR.md).
 
