@@ -1,0 +1,167 @@
+.play-editor {
+  padding-block: clamp(2.5rem, 6vw, 6rem);
+}
+.editor-heading {
+  margin: 2rem 0;
+  max-width: 56rem;
+}
+.editor-heading > p:last-child:not(.eyebrow),
+.editor-preview-copy > p:not(.eyebrow),
+.editor-result > p:not(.eyebrow) {
+  color: var(--color-muted);
+}
+.editor-heading .page-title {
+  margin-block: 0.6rem;
+}
+.editor-layout {
+  display: grid;
+  align-items: start;
+  gap: clamp(1rem, 3vw, 2.6rem);
+}
+.editor-form,
+.editor-result,
+.editor-preview {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  min-width: 0;
+}
+.editor-form,
+.editor-result,
+.editor-preview-copy {
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.editor-form fieldset {
+  border: 0;
+  min-width: 0;
+}
+.editor-form legend,
+.editor-result h2 {
+  font: 400 clamp(1.6rem, 3vw, 2.4rem)/1.16 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.editor-hint,
+.editor-field small {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+.editor-hint {
+  margin: 0.5rem 0 1.4rem;
+}
+.editor-field {
+  display: grid;
+  gap: 0.36rem;
+  margin-block: 1rem;
+}
+.editor-field label {
+  font-size: 0.95rem;
+}
+.editor-field :is(input, textarea, select) {
+  width: 100%;
+  min-width: 0;
+  padding: 0.75rem;
+  font: inherit;
+  color: var(--color-text);
+  background: #151311;
+  border: 1px solid #796a55;
+  border-radius: 0;
+  color-scheme: dark;
+}
+.editor-field textarea {
+  resize: vertical;
+  min-height: 6rem;
+}
+.editor-field textarea:focus-visible {
+  outline: 3px solid var(--color-gold-light);
+  outline-offset: 3px;
+}
+.editor-field [aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+.editor-actions {
+  display: flex;
+  gap: 0.85rem 1.2rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.editor-actions .button,
+.editor-actions .text-button {
+  min-height: 44px;
+}
+.editor-actions .text-button {
+  display: inline-flex;
+  align-items: center;
+  background: transparent;
+}
+.editor-preview {
+  overflow: hidden;
+}
+.editor-art {
+  height: clamp(8rem, 19vw, 13rem);
+  position: relative;
+  background: var(--color-wine-dark);
+  overflow: hidden;
+}
+.editor-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 50%;
+}
+.editor-art span {
+  position: absolute;
+  left: 1rem;
+  bottom: 0.8rem;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  color: var(--color-gold-light);
+  background: #220a10;
+}
+.editor-preview-copy,
+.editor-result {
+  overflow-wrap: anywhere;
+}
+.editor-preview-copy > * + *,
+.editor-result > * + * {
+  margin-top: 0.8rem;
+}
+.editor-preview-copy h2 {
+  font-size: clamp(1.8rem, 4vw, 3.2rem);
+}
+.editor-preview-copy .preview-meta {
+  color: var(--color-gold-light);
+}
+.editor-preview-copy > p,
+.detail-description {
+  white-space: pre-line;
+}
+.featured-copy,
+.play-card,
+.detail-layout > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.featured-dots {
+  flex-wrap: wrap;
+}
+.schedule-editor {
+  max-width: 44rem;
+}
+@media (min-width: 800px) {
+  .editor-layout {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.85fr);
+  }
+  .editor-preview {
+    position: sticky;
+    top: 6.5rem;
+  }
+}
+@media (max-width: 479px) {
+  .editor-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .editor-actions .text-button {
+    justify-content: center;
+  }
+}

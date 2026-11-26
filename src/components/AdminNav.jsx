@@ -5,6 +5,7 @@ export default function AdminNav() {
       <NavLink to="/administracion" end>
         Gestionar butacas
       </NavLink>
+      <NavLink to="/administracion/obras/nueva">Registrar obra</NavLink>
       <NavLink to="/administracion/reportes">Reportes y decisiones</NavLink>
     </nav>
   );

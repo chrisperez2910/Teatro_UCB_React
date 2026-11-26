@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { youtubeVideoId } from "../../shared/play.js";
 import { references } from "../services/references.js";
 import { Link, useParams } from "react-router-dom";
 import { useTheater } from "../TheaterContext.jsx";
@@ -13,7 +14,7 @@ import { usePageNavigation } from "../hooks/usePageNavigation.js";
 export default function PlayDetailPage() {
   const [showTrailer, setShowTrailer] = useState(false);
   const { id } = useParams(),
-    { catalog } = useTheater();
+    { catalog, account, useDatabase } = useTheater();
   const work = /^\d+$/.test(id) ? getWork(catalog, id) : null;
   usePageNavigation(
     work ? `${work.titulo} · Teatro UCB` : "Obra no encontrada · Teatro UCB",
@@ -28,20 +29,20 @@ export default function PlayDetailPage() {
       </section>
     );
   const performances = performancesFor(catalog, work);
+  const inSeason = catalog.producciones.some(
+    (p) => p.id_obra === work.id_obra && p.estado === "CARTELERA",
+  );
   const candidate = references[work.id_obra];
+  const credited =
+    candidate?.expected === work.titulo &&
+    candidate.url === work.video_avance_url;
   let reference = null;
   if (work.video_avance_url?.startsWith("https://")) {
     try {
       const url = new URL(work.video_avance_url);
-      const videoId = ["www.youtube.com", "youtube.com"].includes(url.hostname)
-        ? url.searchParams.get("v")
-        : url.hostname === "youtu.be"
-          ? url.pathname.slice(1)
-          : null;
+      const videoId = youtubeVideoId(url.href);
       reference = {
-        ...(candidate?.expected === work.titulo
-          ? candidate
-          : { title: "Video de referencia de la obra" }),
+        ...(credited ? candidate : { title: "Tráiler de la obra" }),
         url: url.href,
         embed: /^[a-zA-Z0-9_-]{11}$/.test(videoId || "")
           ? `https://www.youtube-nocookie.com/embed/${videoId}`
@@ -95,11 +96,20 @@ export default function PlayDetailPage() {
               ))
             ) : (
               <p className="muted">
-                Este montaje forma parte del archivo. No tiene funciones
-                programadas.
+                {inSeason
+                  ? "Todavía no hay funciones programadas para esta obra."
+                  : "Este montaje forma parte del archivo. No tiene funciones programadas."}
               </p>
             )}
           </div>
+          {inSeason && useDatabase && account?.rol === "ADMIN" && (
+            <Link
+              className="text-button"
+              to={`/administracion/obras/${work.id_obra}/funciones/nueva`}
+            >
+              Programar una función →
+            </Link>
+          )}
           {reference && (
             <section className="trailer-block" aria-labelledby="trailer-title">
               <p className="eyebrow">PARA CONOCER LA OBRA</p>
@@ -107,8 +117,9 @@ export default function PlayDetailPage() {
                 Un vistazo al escenario.
               </h2>
               <p className="dialog-intro">
-                Referencia: {reference.title}. Este video pertenece a otra
-                producción; no corresponde a una función de la UCB.
+                {credited
+                  ? `Referencia: ${reference.title}. Este video pertenece a otra producción; no corresponde a una función de la UCB.`
+                  : "Tráiler seleccionado por el equipo de Teatro UCB."}
               </p>
               {reference.embed &&
                 (showTrailer ? (
@@ -127,7 +138,8 @@ export default function PlayDetailPage() {
                     className="trailer-preview"
                     onClick={() => setShowTrailer(true)}
                   >
-                    <span aria-hidden="true">▶</span> Ver avance de referencia
+                    <span aria-hidden="true">▶</span>{" "}
+                    {credited ? "Ver avance de referencia" : "Ver tráiler"}
                   </button>
                 ))}
               <a

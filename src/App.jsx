@@ -9,6 +9,8 @@ import HomePage from "./pages/HomePage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 const PlayDetailPage = lazy(() => import("./pages/PlayDetailPage.jsx"));
 const ReportsPage = lazy(() => import("./pages/ReportsPage.jsx"));
+const NewPlayPage = lazy(() => import("./pages/NewPlayPage.jsx"));
+const NewPerformancePage = lazy(() => import("./pages/NewPerformancePage.jsx"));
 const AdminPage = lazy(() => import("./pages/AdminPage.jsx"));
 const AccountPage = lazy(() => import("./pages/AccountPage.jsx"));
 const ReservationsPage = lazy(() => import("./pages/ReservationsPage.jsx"));
@@ -38,6 +40,14 @@ function TheaterApp() {
             <Route path="/" element={<HomePage />} />
             <Route path="/obras/:id" element={<PlayDetailPage />} />
             <Route path="/administracion/reportes" element={<ReportsPage />} />
+            <Route
+              path="/administracion/obras/nueva"
+              element={<NewPlayPage />}
+            />
+            <Route
+              path="/administracion/obras/:id/funciones/nueva"
+              element={<NewPerformancePage />}
+            />
             <Route path="/administracion" element={<AdminPage />} />
             <Route path="/cuenta" element={<AccountPage />} />
             <Route path="/reservas" element={<ReservationsPage />} />

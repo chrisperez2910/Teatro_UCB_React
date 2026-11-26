@@ -36,8 +36,7 @@ export function validateCatalog(data) {
     )
       throw new Error(`Revisa los identificadores de ${table}.`);
   }
-  if (!data.obras.length || !data.funciones.length)
-    throw new Error("El catálogo todavía no tiene funciones.");
+  // El primer montaje puede publicarse antes de programar la primera función.
   if (!data.producciones.every((p) => exists("obras", "id_obra", p.id_obra)))
     throw new Error("Hay un montaje sin obra.");
   if (

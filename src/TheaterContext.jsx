@@ -7,11 +7,13 @@ import {
   useState,
 } from "react";
 import { useDatabase, apiRequest } from "./services/api.js";
+import { fetchCatalog } from "./services/catalog.js";
 import { LoadingState, ErrorState } from "./components/RequestState.jsx";
 import { usePersistentState } from "./hooks/usePersistentState.js";
 import { buildReservation, buildEnrollment } from "./services/theater.js";
 const Context = createContext(null);
-export function TheaterProvider({ catalog, children }) {
+export function TheaterProvider({ catalog: initialCatalog, children }) {
+  const [catalog, setCatalog] = useState(initialCatalog);
   const local = usePersistentState(catalog);
   const { updateState, warning } = local;
   const [remote, setRemote] = useState({
@@ -67,12 +69,100 @@ export function TheaterProvider({ catalog, children }) {
       active = false;
     };
   }, [revision]);
+  // Una pestaña abierta también descubre las obras que publicó otro administrador.
+  useEffect(() => {
+    const last = remote.data?.ultimaObra;
+    if (!useDatabase || !last) return;
+    if (
+      catalog.obras.some((o) => o.id_obra === last) &&
+      !(remote.data.totalObras > catalog.obras.length)
+    )
+      return;
+    const controller = new AbortController();
+    fetchCatalog(controller.signal)
+      .then((fresh) => {
+        if (!controller.signal.aborted) setCatalog(fresh);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setSyncError(
+            "No se pudo actualizar la cartelera. Volveremos a intentarlo.",
+          );
+      });
+    return () => controller.abort();
+  }, [remote.data, catalog]);
+  const publishPlay = useCallback(async (fields) => {
+    const saved = await apiRequest("admin/obras", {
+      method: "POST",
+      body: JSON.stringify(fields),
+    });
+    const { obra, dramaturgo, autoria, produccion } = saved;
+    setCatalog((prev) => ({
+      ...prev,
+      obras: [...prev.obras.filter((o) => o.id_obra !== obra.id_obra), obra],
+      dramaturgos: [
+        ...prev.dramaturgos.filter(
+          (d) => d.id_dramaturgo !== dramaturgo.id_dramaturgo,
+        ),
+        dramaturgo,
+      ],
+      obraDramaturgo: [
+        ...prev.obraDramaturgo.filter(
+          (od) =>
+            !(
+              od.id_obra === autoria.id_obra &&
+              od.id_dramaturgo === autoria.id_dramaturgo
+            ),
+        ),
+        autoria,
+      ],
+      producciones: [
+        ...prev.producciones.filter(
+          (p) => p.id_produccion !== produccion.id_produccion,
+        ),
+        produccion,
+      ],
+    }));
+    return obra;
+  }, []);
+  const schedulePerformance = useCallback(
+    async (id, fields) => {
+      const { funcion, butacas } = await apiRequest(
+        `admin/obras/${id}/funciones`,
+        { method: "POST", body: JSON.stringify(fields) },
+      );
+      setRemote((prev) => ({
+        ...prev,
+        data: {
+          ...prev.data,
+          funciones: [
+            ...(prev.data.funciones ?? catalog.funciones).filter(
+              (f) => f.id_funcion !== funcion.id_funcion,
+            ),
+            funcion,
+          ],
+          funcionButaca: [
+            ...(prev.data.funcionButaca ?? catalog.funcionButaca).filter(
+              (b) => b.id_funcion !== funcion.id_funcion,
+            ),
+            ...butacas,
+          ],
+        },
+      }));
+      return funcion;
+    },
+    [catalog],
+  );
   const state = useDatabase ? remote.data?.state || local.state : local.state;
   const activeCatalog =
     useDatabase && remote.data
       ? {
           ...catalog,
-          funciones: remote.data.funciones || catalog.funciones,
+          funciones: (remote.data.funciones || catalog.funciones).filter((f) =>
+            catalog.producciones.some(
+              (p) => p.id_produccion === f.id_produccion,
+            ),
+          ),
           reservaButacaEjemplo: remote.data.occupied,
           workshopCounts: remote.data.workshopCounts,
           funcionButaca: remote.data.funcionButaca || catalog.funcionButaca,
@@ -161,6 +251,8 @@ export function TheaterProvider({ catalog, children }) {
       warning: useDatabase ? syncError : warning,
       account,
       useDatabase,
+      publishPlay,
+      schedulePerformance,
       authenticate,
       logout,
     }),
@@ -173,6 +265,8 @@ export function TheaterProvider({ catalog, children }) {
       enroll,
       warning,
       account,
+      publishPlay,
+      schedulePerformance,
       authenticate,
       logout,
     ],

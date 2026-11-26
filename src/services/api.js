@@ -10,7 +10,10 @@ export async function apiRequest(path, options = {}) {
     },
   });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok)
-    throw new Error(result.error || `Error HTTP ${response.status}`);
+  if (!response.ok) {
+    const error = new Error(result.error || `Error HTTP ${response.status}`);
+    error.campos = result.campos;
+    throw error;
+  }
   return result;
 }

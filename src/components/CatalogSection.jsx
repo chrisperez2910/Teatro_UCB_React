@@ -95,8 +95,8 @@ export default function CatalogSection() {
           </h2>
         </div>
         <p>
-          Tres obras, distintas miradas. Elige la historia que quieres vivir
-          desde tu butaca.
+          Explora la cartelera por título, autor o género. ¿Qué historia quieres
+          ver desde tu butaca?
         </p>
       </header>
       <div className="catalog-toolbar">
@@ -135,7 +135,9 @@ export default function CatalogSection() {
         </div>
       ) : (
         <p className="empty-state">
-          No encontramos obras con esa búsqueda. Prueba con otro título o autor.
+          {works.length
+            ? "No encontramos obras con esa búsqueda. Prueba con otro título o autor."
+            : "La próxima cartelera estará disponible aquí."}
         </p>
       )}
     </section>
