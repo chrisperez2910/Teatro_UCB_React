@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { beforeAll, afterAll, it, expect } from "vitest";
+import sharp from "sharp";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 import { readFile } from "node:fs/promises";
@@ -597,9 +598,29 @@ it("publica una obra con autor y montaje, aplica permisos y conserva la ficha si
   expect(Object.keys(invalid.data.campos).sort()).toEqual(
     Object.keys(valid).sort(),
   );
-  const saved = await post(admin.cookie);
+  const malformed = await post(admin.cookie, {
+    ...valid,
+    portada: "data:image/png;base64,aG9sYQ==",
+  });
+  expect(malformed.status).toBe(400);
+  const poster = await readFile(
+    new URL("../public/assets/images/el-avaro.jpg", import.meta.url),
+  );
+  const saved = await post(admin.cookie, {
+    ...valid,
+    portada: "data:image/jpeg;base64," + poster.toString("base64"),
+  });
   expect(saved.status).toBe(201);
   const { obra, produccion, dramaturgo, autoria } = saved.data;
+  expect(obra.imagen).toBe(`/api/obras/${obra.id_obra}/portada`);
+  const publicCover = await fetch(base + obra.imagen);
+  expect(publicCover.status).toBe(200);
+  expect(publicCover.headers.get("content-type")).toBe("image/webp");
+  const info = await sharp(
+    Buffer.from(await publicCover.arrayBuffer()),
+  ).metadata();
+  expect(info.format).toBe("webp");
+  expect(info.width).toBeLessThanOrEqual(1200);
   expect(obra).toMatchObject({
     titulo: "Antígona",
     sinopsis: valid.sinopsis,
@@ -626,6 +647,7 @@ it("publica una obra con autor y montaje, aplica permisos y conserva la ficha si
   ).toBe(409);
   const another = await post(admin.cookie, { ...valid, titulo: "Electra" });
   expect(another.status).toBe(201);
+  expect(another.data.obra.imagen).toBe("portada-teatro.png");
   expect(another.data.dramaturgo.id_dramaturgo).toBe(dramaturgo.id_dramaturgo);
   expect(
     (await post(admin.cookie, { ...valid, autor: "Jean Anouilh" })).status,

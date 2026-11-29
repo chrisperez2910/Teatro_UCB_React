@@ -1,6 +1,8 @@
 import { createServer } from "node:http";
 import { randomUUID, randomBytes } from "node:crypto";
 import pg from "pg";
+import { prepareCover } from "./cover.js";
+import { COVER_REQUEST_BYTES } from "../shared/cover.js";
 import { registerPlay, addPerformance } from "./plays.js";
 import { HttpError } from "./http-error.js";
 import { serveFrontend } from "./static.js";
@@ -87,13 +89,16 @@ const contact = (body) => {
     throw new HttpError(400, "Revisa el nombre y el correo.");
   return { nombre, correo };
 };
-async function readBody(req) {
-  let content = "";
+async function readBody(req, maxBytes = 12000) {
+  const parts = [];
+  let length = 0;
   for await (const part of req) {
-    content += part;
-    if (content.length > 12000)
+    length += part.length;
+    if (length > maxBytes)
       throw new HttpError(413, "Solicitud demasiado grande.");
+    parts.push(part);
   }
+  const content = Buffer.concat(parts).toString("utf8");
   try {
     const body = JSON.parse(content);
     if (!body || typeof body !== "object" || Array.isArray(body))
@@ -412,6 +417,22 @@ const server = createServer(async (req, res) => {
       await pool.query("SELECT 1");
       return send(res, 200, { ok: true, database: "connected" });
     }
+    const coverRoute = /^\/api\/obras\/([1-9]\d{0,9})\/portada$/.exec(path);
+    if (req.method === "GET" && coverRoute) {
+      const id = Number(coverRoute[1]);
+      if (id > 2147483647) throw new HttpError(404, "Portada no encontrada.");
+      const result = await pool.query(
+        "SELECT contenido FROM portada_obra WHERE id_obra=$1",
+        [id],
+      );
+      if (!result.rowCount) throw new HttpError(404, "Portada no encontrada.");
+      res.writeHead(200, {
+        "Content-Type": "image/webp",
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "public, max-age=3600",
+      });
+      return res.end(result.rows[0].contenido);
+    }
     if (req.method === "GET" && path === "/api/catalog")
       return send(res, 200, await catalog());
     if (req.method === "POST" && origin !== allowedOrigin)
@@ -476,8 +497,9 @@ const server = createServer(async (req, res) => {
       return send(res, 200, await session(user));
     if (req.method === "POST" && path === "/api/admin/obras") {
       requireAdmin(user);
-      const body = await readBody(req);
-      const created = await transaction((db) => registerPlay(db, body));
+      const body = await readBody(req, COVER_REQUEST_BYTES);
+      const cover = await prepareCover(body.portada);
+      const created = await transaction((db) => registerPlay(db, body, cover));
       return send(res, 201, created);
     }
     const newFunction = path.match(/^\/api\/admin\/obras\/(\d+)\/funciones$/);

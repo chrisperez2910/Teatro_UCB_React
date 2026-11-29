@@ -165,3 +165,14 @@
     justify-content: center;
   }
 }
+
+.editor-art.custom-cover {
+  height: clamp(14rem, 28vw, 24rem);
+  background: var(--color-surface);
+}
+.editor-art.custom-cover img {
+  object-fit: contain;
+}
+.editor-field input[type="file"] {
+  max-width: 100%;
+}

@@ -4,7 +4,7 @@ import { references } from "../services/references.js";
 import { Link, useParams } from "react-router-dom";
 import { useTheater } from "../TheaterContext.jsx";
 import {
-  assetUrl,
+  workCoverUrl,
   getWork,
   getAuthors,
   performancesFor,
@@ -60,7 +60,7 @@ export default function PlayDetailPage() {
       <div className="detail-layout">
         <img
           className="detail-poster"
-          src={assetUrl(`assets/images/${work.imagen}`)}
+          src={workCoverUrl(work)}
           alt={`Imagen de ${work.titulo}`}
           width="600"
           height="750"

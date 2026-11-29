@@ -234,3 +234,10 @@ export function receiptText(c, r) {
   const f = getPerformance(c, r.id_funcion);
   return `TEATRO UCB — CONSTANCIA DE RESERVA\n\nCódigo: ${r.codigo_reserva}\nObra: ${workForPerformance(c, f).titulo}\nFunción: ${functionDate(f)}\nButacas: ${r.butacas.map((id) => seatLabel(c, id)).join(", ")}\nNombre: ${r.nombre_contacto}\nCorreo: ${r.correo_contacto}\n\nEstado: ${r.estado}. Conserva este código para consultar tu reserva.\n`;
 }
+
+export function workCoverUrl(work) {
+  const path = `/api/obras/${work.id_obra}/portada`;
+  return work.imagen === path
+    ? (import.meta.env.VITE_API_BASE || "").replace(/\/$/, "") + path
+    : assetUrl(`assets/images/${work.imagen}`);
+}

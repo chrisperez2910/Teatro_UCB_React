@@ -70,3 +70,9 @@ CREATE TABLE IF NOT EXISTS cambio_funcion (
 ALTER TABLE taller ALTER COLUMN fecha_inicio DROP NOT NULL;
 ALTER TABLE taller ALTER COLUMN fecha_fin DROP NOT NULL;
 ALTER TABLE taller ALTER COLUMN fecha_limite_inscripcion DROP NOT NULL;
+
+-- Una portada publicada se respalda junto con su obra. Las obras anteriores siguen usando sus archivos.
+CREATE TABLE IF NOT EXISTS portada_obra (
+  id_obra integer PRIMARY KEY REFERENCES obra(id_obra) ON DELETE CASCADE,
+  contenido bytea NOT NULL CHECK (octet_length(contenido) > 0)
+);

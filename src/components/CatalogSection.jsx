@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTheater } from "../TheaterContext.jsx";
 import {
-  assetUrl,
+  workCoverUrl,
   getAuthors,
   normalize,
   performancesFor,
@@ -17,7 +17,7 @@ function PlayCard({ work, authors, performances }) {
         aria-label={`Ver ${work.titulo}`}
       >
         <img
-          src={assetUrl(`assets/images/${work.imagen}`)}
+          src={workCoverUrl(work)}
           alt={`Imagen de ${work.titulo}`}
           width="600"
           height="750"

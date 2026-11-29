@@ -2,7 +2,7 @@ import { validatePlay } from "../shared/play.js";
 import { HttpError } from "./http-error.js";
 
 // La persona que llama abre la transacción. La cartelera no puede quedar con una ficha a medias.
-export async function registerPlay(db, fields) {
+export async function registerPlay(db, fields, cover = null) {
   const { errors, value } = validatePlay(fields);
   if (Object.keys(errors).length)
     throw new HttpError(400, "Revisa los campos señalados.", errors);
@@ -40,6 +40,17 @@ export async function registerPlay(db, fields) {
       [titulo, sinopsis, duracion_minutos, video_avance_url],
     )
   ).rows[0];
+  if (cover) {
+    await db.query(
+      "INSERT INTO portada_obra(id_obra,contenido) VALUES($1,$2)",
+      [obra.id_obra, cover],
+    );
+    obra.imagen = `/api/obras/${obra.id_obra}/portada`;
+    await db.query("UPDATE obra SET imagen=$1 WHERE id_obra=$2", [
+      obra.imagen,
+      obra.id_obra,
+    ]);
+  }
   const autoria = (
     await db.query(
       "INSERT INTO obra_dramaturgo(id_obra,id_dramaturgo) VALUES($1,$2) RETURNING *",

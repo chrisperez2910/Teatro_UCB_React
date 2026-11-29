@@ -1,3 +1,4 @@
+import { useCoverFile } from "../hooks/useCoverFile.js";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import AdminNav from "../components/AdminNav.jsx";
@@ -52,6 +53,8 @@ function PlayEditor({ account }) {
   const [serverErrors, setServerErrors] = useState({});
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const cover = useCoverFile();
+  const fileInput = useRef(null);
   const [published, setPublished] = useState(null);
   const lock = useRef(false),
     success = useRef(null),
@@ -68,7 +71,7 @@ function PlayEditor({ account }) {
   }
   async function submit(event) {
     event.preventDefault();
-    if (lock.current) return;
+    if (lock.current || cover.loading || cover.error) return;
     const invalid = Object.keys(errors);
     if (invalid.length) {
       setTouched(Object.fromEntries(invalid.map((k) => [k, true])));
@@ -81,7 +84,10 @@ function PlayEditor({ account }) {
     setStatus("");
     setServerErrors({});
     try {
-      const work = await publishPlay(value);
+      const work = await publishPlay(
+        cover.url ? { ...value, portada: cover.url } : value,
+      );
+      cover.choose(null);
       clear();
       setTouched({});
       setPublished(work);
@@ -198,6 +204,53 @@ function PlayEditor({ account }) {
                   </div>
                 );
               })}
+              <div className="editor-field">
+                <label htmlFor="obra-portada">
+                  Portada de la obra (opcional)
+                </label>
+                <input
+                  id="obra-portada"
+                  ref={fileInput}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  aria-invalid={Boolean(cover.error)}
+                  aria-describedby="portada-ayuda portada-estado"
+                  onChange={(e) => {
+                    cover.choose(e.target.files?.[0]);
+                    setStatus("");
+                  }}
+                />
+                <small id="portada-ayuda">
+                  Elige un JPG, PNG o WebP de hasta 5 MB. Una imagen vertical
+                  queda mejor en cartelera. Sin archivo se usará la portada del
+                  teatro.
+                </small>
+                <span
+                  id="portada-estado"
+                  role="status"
+                  className={cover.error ? "field-error" : "editor-hint"}
+                >
+                  {cover.error ||
+                    (cover.loading
+                      ? "Leyendo imagen…"
+                      : cover.url
+                        ? "Portada seleccionada: " + cover.name
+                        : "")}
+                </span>
+                {cover.name && (
+                  <button
+                    className="text-button"
+                    type="button"
+                    onClick={() => {
+                      fileInput.current.value = "";
+                      cover.choose(null);
+                      setStatus("");
+                    }}
+                  >
+                    Quitar imagen
+                  </button>
+                )}
+              </div>
             </fieldset>
             {status && (
               <p className="form-status error" role="alert">
@@ -205,7 +258,11 @@ function PlayEditor({ account }) {
               </p>
             )}
             <div className="editor-actions">
-              <button className="button gold" type="submit" disabled={busy}>
+              <button
+                className="button gold"
+                type="submit"
+                disabled={busy || cover.loading || Boolean(cover.error)}
+              >
                 {busy ? "Publicando…" : "Publicar obra"}
               </button>
               <Link className="text-button" to="/administracion">
@@ -217,8 +274,11 @@ function PlayEditor({ account }) {
             className="editor-preview"
             aria-label="Vista previa de la ficha"
           >
-            <div className="editor-art" aria-hidden="true">
-              <img src={assetUrl("assets/images/portada-teatro.png")} alt="" />
+            <div className={"editor-art" + (cover.url ? " custom-cover" : "")}>
+              <img
+                src={cover.url || assetUrl("assets/images/portada-teatro.png")}
+                alt={cover.url ? "Vista previa de la portada elegida" : ""}
+              />
               <span>TEATRO UCB</span>
             </div>
             <div className="editor-preview-copy">

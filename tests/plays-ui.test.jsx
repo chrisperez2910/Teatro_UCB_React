@@ -109,3 +109,23 @@ it("conserva el borrador y los errores, publica y abre la ficha real sin recarga
     screen.getByRole("heading", { level: 3, name: "La espera" }),
   ).toBeTruthy();
 });
+
+it("permite previsualizar y quitar una portada local", async () => {
+  const user = userEvent.setup();
+  mount();
+  const input = await screen.findByLabelText(/Portada de la obra/);
+  const file = new File(["imagen de prueba"], "mi-afiche.jpg", {
+    type: "image/jpeg",
+  });
+  await user.upload(input, file);
+  expect(
+    (
+      await screen.findByAltText("Vista previa de la portada elegida")
+    ).getAttribute("src"),
+  ).toMatch(/^data:image\/jpeg;base64,/);
+  await user.click(screen.getByRole("button", { name: "Quitar imagen" }));
+  expect(
+    screen.queryByAltText("Vista previa de la portada elegida"),
+  ).toBeNull();
+  expect(input.files.length).toBe(0);
+});

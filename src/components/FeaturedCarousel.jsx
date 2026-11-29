@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTheater } from "../TheaterContext.jsx";
 import {
-  assetUrl,
+  workCoverUrl,
   getAuthors,
   performancesFor,
   functionDate,
@@ -56,7 +56,7 @@ export default function FeaturedCarousel() {
       <article className="featured-card" aria-live="polite">
         <div className="featured-poster">
           <img
-            src={assetUrl(`assets/images/${work.imagen}`)}
+            src={workCoverUrl(work)}
             alt={`Imagen de ${work.titulo}`}
           />
         </div>
