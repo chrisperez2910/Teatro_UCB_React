@@ -3,7 +3,7 @@ import { randomUUID, randomBytes } from "node:crypto";
 import pg from "pg";
 import { prepareCover } from "./cover.js";
 import { COVER_REQUEST_BYTES } from "../shared/cover.js";
-import { registerPlay, addPerformance } from "./plays.js";
+import { registerPlay, addPerformance, retirePlay } from "./plays.js";
 import { HttpError } from "./http-error.js";
 import { serveFrontend } from "./static.js";
 import { getReport, reportFilters } from "./reports.js";
@@ -202,6 +202,9 @@ async function session(user) {
     workshopCounts,
     ultimaObra: catalogInfo.ultima,
     totalObras: catalogInfo.total,
+    obrasRetiradas: (
+      await pool.query("SELECT id_obra FROM obra WHERE retirada")
+    ).rows.map((r) => r.id_obra),
     funcionButaca: (await pool.query("SELECT * FROM funcion_butaca")).rows,
     funciones: (
       await pool.query("SELECT * FROM funcion ORDER BY fecha_hora_inicio")
@@ -228,7 +231,7 @@ async function book(user, body) {
     );
     const f = (
       await db.query(
-        "SELECT f.id_sala FROM funcion f JOIN sala s ON s.id_sala=f.id_sala WHERE f.id_funcion=$1 AND f.estado='PROGRAMADA' AND f.fecha_hora_inicio>now() AND s.activa",
+        "SELECT f.id_sala FROM funcion f JOIN sala s ON s.id_sala=f.id_sala WHERE f.id_funcion=$1 AND f.estado='PROGRAMADA' AND f.fecha_hora_inicio>now() AND s.activa AND EXISTS(SELECT 1 FROM produccion p JOIN obra o USING(id_obra) WHERE p.id_produccion=f.id_produccion AND NOT o.retirada)",
         [id],
       )
     ).rows[0];
@@ -502,6 +505,16 @@ const server = createServer(async (req, res) => {
       const created = await transaction((db) => registerPlay(db, body, cover));
       return send(res, 201, created);
     }
+    const retireRoute = /^\/api\/admin\/obras\/([1-9]\d{0,9})\/retirar$/.exec(
+      path,
+    );
+    if (req.method === "POST" && retireRoute) {
+      requireAdmin(user);
+      const id = Number(retireRoute[1]);
+      if (id > 2147483647) throw new HttpError(400, "Obra inválida.");
+      await transaction((db) => retirePlay(db, id));
+      return send(res, 200, await session(user));
+    }
     const newFunction = path.match(/^\/api\/admin\/obras\/(\d+)\/funciones$/);
     if (req.method === "POST" && newFunction) {
       requireAdmin(user);
@@ -542,6 +555,18 @@ const server = createServer(async (req, res) => {
           )
         ).rows[0];
         if (!f) throw new HttpError(404, "Función no encontrada.");
+        if (
+          (
+            await db.query(
+              "SELECT 1 FROM produccion p JOIN obra o USING(id_obra) WHERE p.id_produccion=$1 AND o.retirada",
+              [f.id_produccion],
+            )
+          ).rowCount
+        )
+          throw new HttpError(
+            409,
+            "No se pueden reprogramar funciones de una obra retirada.",
+          );
         if (
           (
             await db.query(

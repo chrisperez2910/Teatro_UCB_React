@@ -22,6 +22,7 @@ function ScheduleEditor({ workId }) {
   }, [saved]);
   const inSeason =
     work &&
+    !work.retirada &&
     catalog.producciones.some(
       (p) => p.id_obra === work.id_obra && p.estado === "CARTELERA",
     );

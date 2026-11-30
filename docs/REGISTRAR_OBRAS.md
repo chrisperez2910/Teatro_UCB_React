@@ -44,3 +44,13 @@ En el código, el formulario está en `src/pages/NewPlayPage.jsx`. La validació
 Programar una función usa otra transacción: `POST /api/admin/obras/:id/funciones` verifica la sala y el horario, inserta la `funcion` y habilita sus butacas en `funcion_butaca`. La lógica de ambas operaciones está en `server/plays.js`. Las fechas, el catálogo y las reservas publicados no dependen del almacenamiento del navegador.
 
 La edición pública de GitHub Pages muestra el catálogo estático. Para demostrar las altas usa **dev:full** o el [despliegue con Node.js y PostgreSQL](PUBLICAR.md).
+
+## Retirar una obra
+
+En **Administrar → Gestionar obras**, busca el título o autor, pulsa **Retirar obra** y revisa la confirmación. Puedes volver sin aplicar cambios.
+
+El retiro oculta la obra de la cartelera, el carrusel, el archivo público y su ficha. Cancela sus funciones futuras sin reservas y conserva sus autores, imágenes e historial para consultar reservas anteriores y reportes. Es una baja lógica en PostgreSQL: la columna `obra.retirada` pasa a `true`.
+
+Si existen reservas confirmadas para una función futura o en curso, el servidor rechaza el retiro. Tampoco permite retirarla mientras se desarrolla una función. No cancela reservas de espectadores automáticamente. Una obra retirada no permite nuevas funciones ni reprogramaciones. El panel no incluye restauración ni borrado definitivo.
+
+Después de actualizar el código, ejecuta `npm.cmd ci` y, con `DATABASE_URL` configurada, `npm.cmd run db:setup`. Luego inicia `npm.cmd run dev:full`. Las otras pestañas actualizan el estado al recuperar el foco o en su consulta periódica; el servidor comprueba la disponibilidad en cada reserva.

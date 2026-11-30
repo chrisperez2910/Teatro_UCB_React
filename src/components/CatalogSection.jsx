@@ -60,10 +60,12 @@ export default function CatalogSection() {
   const { catalog } = useTheater();
   const [query, setQuery] = useState(""),
     [genre, setGenre] = useState("Todas");
-  const works = catalog.obras.filter((w) =>
-    catalog.producciones.some(
-      (p) => p.id_obra === w.id_obra && p.estado === "CARTELERA",
-    ),
+  const works = catalog.obras.filter(
+    (w) =>
+      !w.retirada &&
+      catalog.producciones.some(
+        (p) => p.id_obra === w.id_obra && p.estado === "CARTELERA",
+      ),
   );
   const genres = ["Todas", ...new Set(works.map((w) => w.genero))];
   const cards = works

@@ -30,7 +30,10 @@ export default function ArchiveSection() {
       </header>
       <div className="archive-grid">
         {catalog.producciones
-          .filter((p) => p.estado === "ARCHIVO")
+          .filter(
+            (p) =>
+              p.estado === "ARCHIVO" && !getWork(catalog, p.id_obra)?.retirada,
+          )
           .map((p) => {
             const work = getWork(catalog, p.id_obra),
               image = imagesFor(p.id_produccion)[0];

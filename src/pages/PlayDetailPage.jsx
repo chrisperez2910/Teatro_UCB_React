@@ -19,7 +19,7 @@ export default function PlayDetailPage() {
   usePageNavigation(
     work ? `${work.titulo} · Teatro UCB` : "Obra no encontrada · Teatro UCB",
   );
-  if (!work)
+  if (!work || work.retirada)
     return (
       <section className="section container narrow">
         <h1 className="page-title">No encontramos esa obra.</h1>

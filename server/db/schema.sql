@@ -76,3 +76,6 @@ CREATE TABLE IF NOT EXISTS portada_obra (
   id_obra integer PRIMARY KEY REFERENCES obra(id_obra) ON DELETE CASCADE,
   contenido bytea NOT NULL CHECK (octet_length(contenido) > 0)
 );
+
+-- Baja lógica: conserva autorías, imágenes e historial de reservas.
+ALTER TABLE obra ADD COLUMN IF NOT EXISTS retirada boolean NOT NULL DEFAULT false;

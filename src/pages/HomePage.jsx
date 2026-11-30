@@ -1,3 +1,4 @@
+import { workForPerformance } from "../services/theater.js";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { useTheater } from "../TheaterContext.jsx";
 import { usePageNavigation } from "../hooks/usePageNavigation.js";
@@ -16,7 +17,9 @@ export default function HomePage() {
     [params] = useSearchParams(),
     navigate = useNavigate(),
     location = useLocation();
-  const functions = catalog.funciones.filter(isUpcoming),
+  const functions = catalog.funciones.filter(
+      (f) => isUpcoming(f) && !workForPerformance(catalog, f)?.retirada,
+    ),
     performance =
       functions.find((f) => f.id_funcion === Number(params.get("funcion"))) ||
       functions[0];

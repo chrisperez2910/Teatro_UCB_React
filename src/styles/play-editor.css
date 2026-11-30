@@ -176,3 +176,33 @@
 .editor-field input[type="file"] {
   max-width: 100%;
 }
+.manage-plays {
+  list-style: none;
+  margin-block: 1.5rem;
+}
+.manage-plays li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.4rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.manage-plays li > div:first-of-type {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.manage-plays h2 {
+  font-size: 1.5rem;
+}
+.manage-plays p {
+  color: var(--color-muted);
+}
+.manage-plays img {
+  object-fit: cover;
+  flex-shrink: 0;
+}
+#retire-work .editor-actions {
+  margin-top: 1.5rem;
+}

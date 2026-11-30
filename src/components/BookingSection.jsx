@@ -80,11 +80,16 @@ export default function BookingSection({
               value={performance.id_funcion}
               onChange={(e) => onFunctionChange(Number(e.target.value))}
             >
-              {catalog.funciones.filter(isUpcoming).map((f) => (
-                <option key={f.id_funcion} value={f.id_funcion}>
-                  {workForPerformance(catalog, f).titulo} · {functionDate(f)}
-                </option>
-              ))}
+              {catalog.funciones
+                .filter(
+                  (f) =>
+                    isUpcoming(f) && !workForPerformance(catalog, f)?.retirada,
+                )
+                .map((f) => (
+                  <option key={f.id_funcion} value={f.id_funcion}>
+                    {workForPerformance(catalog, f).titulo} · {functionDate(f)}
+                  </option>
+                ))}
             </select>
             <div className="stage">ESCENARIO</div>
             <div

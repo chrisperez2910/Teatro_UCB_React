@@ -697,4 +697,50 @@ it("publica una obra con autor y montaje, aplica permisos y conserva la ficha si
         b.id_butaca === butacas[0].id_butaca,
     ),
   ).toBe(true);
+
+  const retire = (cookie, id = obra.id_obra) =>
+    request(`/api/admin/obras/${id}/retirar`, { method: "POST", cookie });
+  expect((await retire()).status).toBe(401);
+  expect((await retire(viewer.cookie)).status).toBe(403);
+  expect((await retire(admin.cookie, 2147483647)).status).toBe(404);
+  expect((await retire(admin.cookie)).status).toBe(409);
+  expect(
+    (await request("/api/catalog")).data.obras.find(
+      (w) => w.id_obra === obra.id_obra,
+    ).retirada,
+  ).toBe(false);
+  const cancel = await request(
+    `/api/reservas/${reservation.data.reservation.id_reserva}/cancel`,
+    { method: "POST", cookie: viewer.cookie },
+  );
+  expect(cancel.status).toBe(200);
+  const removed = await retire(admin.cookie);
+  expect(removed.status).toBe(200);
+  expect(removed.data.obrasRetiradas).toContain(obra.id_obra);
+  expect((await retire(admin.cookie)).status).toBe(200);
+  const fresh = (await request("/api/catalog")).data;
+  expect(fresh.obras.find((w) => w.id_obra === obra.id_obra).retirada).toBe(
+    true,
+  );
+  expect(
+    fresh.funciones.find((f) => f.id_funcion === funcion.id_funcion).estado,
+  ).toBe("CANCELADA");
+  expect(
+    (
+      await request("/api/session", { cookie: viewer.cookie })
+    ).data.state.reservas.some(
+      (r) => r.id_reserva === reservation.data.reservation.id_reserva,
+    ),
+  ).toBe(true);
+  expect((await schedule(admin.cookie, "2098-10-03T20:00")).status).toBe(409);
+  expect(
+    (
+      await request(`/api/admin/funciones/${funcion.id_funcion}/programacion`, {
+        method: "POST",
+        cookie: admin.cookie,
+        body: { inicio: "2098-10-03T20:00:00-04:00" },
+      })
+    ).status,
+  ).toBe(409);
+  expect((await fetch(base + obra.imagen)).status).toBe(200);
 }, 30000);

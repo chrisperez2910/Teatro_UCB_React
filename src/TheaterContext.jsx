@@ -153,11 +153,23 @@ export function TheaterProvider({ catalog: initialCatalog, children }) {
     },
     [catalog],
   );
+  const retireWork = useCallback(async (id) => {
+    const data = await apiRequest(`admin/obras/${id}/retirar`, {
+      method: "POST",
+    });
+    setRemote({ status: "success", data, error: "" });
+  }, []);
   const state = useDatabase ? remote.data?.state || local.state : local.state;
   const activeCatalog =
     useDatabase && remote.data
       ? {
           ...catalog,
+          obras: catalog.obras.map((w) => ({
+            ...w,
+            retirada: remote.data.obrasRetiradas
+              ? remote.data.obrasRetiradas.includes(w.id_obra)
+              : w.retirada,
+          })),
           funciones: (remote.data.funciones || catalog.funciones).filter((f) =>
             catalog.producciones.some(
               (p) => p.id_produccion === f.id_produccion,
@@ -252,6 +264,7 @@ export function TheaterProvider({ catalog: initialCatalog, children }) {
       account,
       useDatabase,
       publishPlay,
+      retireWork,
       schedulePerformance,
       authenticate,
       logout,
@@ -266,6 +279,7 @@ export function TheaterProvider({ catalog: initialCatalog, children }) {
       warning,
       account,
       publishPlay,
+      retireWork,
       schedulePerformance,
       authenticate,
       logout,

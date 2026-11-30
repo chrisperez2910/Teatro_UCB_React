@@ -29,6 +29,7 @@ npm.cmd run admin:grant -- tu-correo@example.com
 
 Recarga la página. En **Administrar** encontrarás:
 
+- **Gestionar obras:** buscar y retirar obras con confirmación. Se conserva el historial y se bloquea el retiro si hay reservas confirmadas para funciones pendientes.
 - **Registrar obra:** publica título, autor, duración, descripción y tráiler de YouTube. Puedes adjuntar un afiche JPG, PNG o WebP de hasta 5 MB. Se guarda con la obra y aparece en la cartelera, el carrusel y la ficha pública. Desde allí puedes programar su primera función y abrir reservas. [Guía paso a paso](docs/REGISTRAR_OBRAS.md).
 - **Gestionar butacas:** bloquear o habilitar lugares por función.
 - **Programar esta función:** cambiar el horario cuando no haya reservas confirmadas. Se comprueban los solapamientos de la sala.

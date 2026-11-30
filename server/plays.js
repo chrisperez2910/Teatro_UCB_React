@@ -67,6 +67,12 @@ export async function registerPlay(db, fields, cover = null) {
 }
 
 export async function addPerformance(db, workId, body) {
+  const active = await db.query(
+    "SELECT id_obra FROM obra WHERE id_obra=$1 AND NOT retirada FOR UPDATE",
+    [workId],
+  );
+  if (!active.rowCount)
+    throw new HttpError(409, "La obra está retirada o no existe.");
   const room = body.id_sala,
     text = body.inicio_local;
   // El formulario recoge hora boliviana, independientemente del huso horario del navegador.
@@ -129,4 +135,42 @@ export async function addPerformance(db, workId, body) {
       "Esta sala no tiene butacas activas. Elige otra sala.",
     );
   return { funcion, butacas };
+}
+
+export async function retirePlay(db, id) {
+  const work = (
+    await db.query("SELECT id_obra FROM obra WHERE id_obra=$1 FOR UPDATE", [id])
+  ).rows[0];
+  if (!work) throw new HttpError(404, "Obra no encontrada.");
+  // Usa los mismos bloqueos que reservar y cambiar horarios.
+  await db.query(
+    "SELECT f.id_funcion FROM funcion f JOIN produccion p USING(id_produccion) WHERE p.id_obra=$1 ORDER BY f.id_funcion FOR UPDATE OF f",
+    [id],
+  );
+  const pending = await db.query(
+    `SELECT 1 FROM reserva r JOIN funcion f USING(id_funcion) JOIN produccion p USING(id_produccion)
+     WHERE p.id_obra=$1 AND r.estado='CONFIRMADA' AND f.fecha_hora_fin>now() LIMIT 1`,
+    [id],
+  );
+  if (pending.rowCount)
+    throw new HttpError(
+      409,
+      "No puedes retirar esta obra: tiene reservas confirmadas para una función futura o en curso.",
+    );
+  const underway = await db.query(
+    `SELECT 1 FROM funcion f JOIN produccion p USING(id_produccion) WHERE p.id_obra=$1
+     AND f.estado='PROGRAMADA' AND f.fecha_hora_inicio<=now() AND f.fecha_hora_fin>now() LIMIT 1`,
+    [id],
+  );
+  if (underway.rowCount)
+    throw new HttpError(
+      409,
+      "Espera a que termine la función en curso antes de retirar esta obra.",
+    );
+  await db.query(
+    `UPDATE funcion SET estado='CANCELADA' WHERE id_produccion IN
+    (SELECT id_produccion FROM produccion WHERE id_obra=$1) AND estado='PROGRAMADA' AND fecha_hora_inicio>now()`,
+    [id],
+  );
+  await db.query("UPDATE obra SET retirada=true WHERE id_obra=$1", [id]);
 }

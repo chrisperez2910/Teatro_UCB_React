@@ -10,10 +10,12 @@ import {
 export default function FeaturedCarousel() {
   const { catalog } = useTheater(),
     [index, setIndex] = useState(0);
-  const works = catalog.obras.filter((w) =>
-    catalog.producciones.some(
-      (p) => p.id_obra === w.id_obra && p.estado === "CARTELERA",
-    ),
+  const works = catalog.obras.filter(
+    (w) =>
+      !w.retirada &&
+      catalog.producciones.some(
+        (p) => p.id_obra === w.id_obra && p.estado === "CARTELERA",
+      ),
   );
   if (!works.length) return null;
   const safeIndex = index % works.length,
@@ -55,10 +57,7 @@ export default function FeaturedCarousel() {
       </div>
       <article className="featured-card" aria-live="polite">
         <div className="featured-poster">
-          <img
-            src={workCoverUrl(work)}
-            alt={`Imagen de ${work.titulo}`}
-          />
+          <img src={workCoverUrl(work)} alt={`Imagen de ${work.titulo}`} />
         </div>
         <div className="featured-copy">
           <p className="eyebrow">
