@@ -1603,24 +1603,24 @@
       "titulo": "Primeros pasos en actuación",
       "descripcion": "Exploraremos el cuerpo, la voz y la creación de personajes con ejercicios en grupo. No necesitas experiencia previa.",
       "convocatoria_texto": "Un espacio para perder el miedo a estar en escena y empezar a actuar.",
-      "fecha_inicio": "2026-11-09",
-      "fecha_fin": "2026-11-30",
-      "fecha_limite_inscripcion": "2026-11-08",
+      "fecha_inicio": null,
+      "fecha_fin": null,
+      "fecha_limite_inscripcion": null,
       "cupo_maximo": 20,
       "estado": "ABIERTO",
-      "horario": "Lunes · 17:00 a 18:30"
+      "horario": "Horario por confirmar"
     },
     {
       "id_taller": 2,
       "titulo": "Improvisación y juego escénico",
       "descripcion": "Trabajaremos la escucha, la imaginación y la respuesta espontánea. Cada encuentro parte de juegos y pequeñas escenas compartidas.",
       "convocatoria_texto": "Aprende a crear una historia sin tener un guion entre las manos.",
-      "fecha_inicio": "2026-11-11",
-      "fecha_fin": "2026-12-02",
-      "fecha_limite_inscripcion": "2026-11-10",
+      "fecha_inicio": null,
+      "fecha_fin": null,
+      "fecha_limite_inscripcion": null,
       "cupo_maximo": 16,
       "estado": "ABIERTO",
-      "horario": "Miércoles · 17:00 a 18:30"
+      "horario": "Horario por confirmar"
     }
   ]
 }
